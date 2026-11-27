@@ -11,5 +11,5 @@ tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"wi
 Scale=1
 
 [org.kde.kdecoration2]
-ButtonsOnLeft=MXIA
-ButtonsOnRight=
+ButtonsOnLeft=M
+ButtonsOnRight=IAX

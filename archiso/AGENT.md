@@ -49,7 +49,7 @@ Reglas asociadas:
 - Si alguna vez se copia el home de una sesión en vivo, no poner `favoritesPortedToKAstats=true` sin incluir también la base de KActivities (`~/.local/share/kactivitymanagerd/resources/`) y el estado (`~/.local/state/kactivitymanagerdstaterc`).
 - `airootfs/etc/skel/.config/kactivitymanagerdrc` se dejó: solo define la actividad por defecto, no interfiere.
 
-### 3. Botones de ventana a la izquierda
+### 3. Botones de ventana a la derecha
 
 Archivo: `airootfs/etc/skel/.config/kwinrc`
 
@@ -57,11 +57,11 @@ Se agregó:
 
 ```ini
 [org.kde.kdecoration2]
-ButtonsOnLeft=MXIA
-ButtonsOnRight=
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
 ```
 
-Resultado: `[menú] [cerrar] [minimizar] [maximizar]` a la izquierda, sin botones a la derecha.
+Resultado: `[menú]` a la izquierda y `[minimizar] [maximizar] [cerrar]` a la derecha (`X` al final = el botón más a la derecha).
 
 Códigos de botón (KWin):
 
@@ -77,7 +77,7 @@ Códigos de botón (KWin):
 
 Importante:
 
-- `ButtonsOnRight=` debe quedar explícito y vacío. Si se omite, KWin usa el default `HIAX` y los botones aparecen también a la derecha.
+- `ButtonsOnRight=IAX` es el orden estándar (minimizar, maximizar, cerrar). Si se omite, KWin usa el default `HIAX` y aparece también el botón de ayuda.
 - La configuración efectiva va en `kwinrc`. `kdedefaults/kwinrc` solo define el tema/plugin de Breeze.
 
 ## Verificación ya realizada sobre la ISO anterior
