@@ -13,8 +13,8 @@ Font=JetBrainsMono Nerd Font,12,-1,5,50,0,0,0,0,0,Regular
 
 [Background]
 Color=0,0,0
-UseTransparency=true
-TransparencyPercent=89
+UseTransparency=false
+TransparencyPercent=0
 
 [Scrolling]
 HistoryMode=1
