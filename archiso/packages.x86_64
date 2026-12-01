@@ -53,6 +53,7 @@ imwheel
 inetutils
 intel-ucode
 inxi
+iptables
 irssi
 iw
 iwd
@@ -133,6 +134,7 @@ polkit-kde-agent
 power-profiles-daemon
 pv
 qemu-guest-agent
+qt6-multimedia-ffmpeg
 realtime-privileges
 reflector
 rp-pppoe
