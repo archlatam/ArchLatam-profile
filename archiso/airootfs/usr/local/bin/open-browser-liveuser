@@ -1,0 +1,8 @@
+#!/bin/bash
+# Abre Brave como liveuser cuando Calamares (root, vía pkexec) pide abrir una URL.
+exec runuser -u liveuser -- env \
+  DISPLAY="${DISPLAY:-:0}" \
+  XAUTHORITY="${XAUTHORITY:-/home/liveuser/.Xauthority}" \
+  XDG_RUNTIME_DIR="/run/user/$(id -u liveuser)" \
+  DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u liveuser)/bus" \
+  /usr/bin/brave-origin "$@"
