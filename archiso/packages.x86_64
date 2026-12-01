@@ -190,8 +190,7 @@ xl2tpd
 brave-origin-bin
 
 # --- core linux
-calamares-core
-calamares-config
+#calamares-config
 #core-wallpapers
 core-icons
 archlatam-welcome

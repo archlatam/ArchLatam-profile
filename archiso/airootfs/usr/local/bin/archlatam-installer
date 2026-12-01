@@ -9,6 +9,14 @@ main() {
   local conf_dir="/etc/calamares"
   local ISO_VERSION="$(cat /etc/version-tag 2>/dev/null || echo "desconocida")"
 
+  # --- Log: se crea primero para registrar también la descarga ---
+  inxi -F >"$log" 2>&1
+  cat <<EOF >>"$log"
+########## $log by $progname
+########## Started (UTC): $(date -u "+%x %X")
+########## ISO version: $ISO_VERSION
+EOF
+
   # --- Preparación del llavero ---
   sudo gpgconf --homedir /etc/pacman.d/gnupg --kill all 2>/dev/null
   sudo find /etc/pacman.d/gnupg -mindepth 1 -delete
@@ -17,6 +25,29 @@ main() {
   sudo pacman -Sy --noconfirm archlinux-keyring
   sudo pacman-key --populate archlinux
   timedatectl set-ntp true
+
+  # --- Red: hace falta para bajar calamares-dev-v2 ---
+  local online=no
+  for _ in $(seq 20); do
+    if curl -fsS --max-time 3 -o /dev/null https://archlinux.org; then
+      online=si
+      break
+    fi
+    sleep 1
+  done
+  if [ "$online" != "si" ]; then
+    echo "ERROR: sin conexión a internet" | tee -a "$log"
+    notify-send "Core Linux" "No internet connection: connect to a network and reopen the installer" 2>/dev/null
+    exit 1
+  fi
+
+  # --- Instalar Calamares (no viene en la ISO) ---
+  notify-send "Core Linux" "Downloading the installer..." 2>/dev/null
+  if ! sudo pacman -Sy --noconfirm --needed calamares-dev-v2 >>"$log" 2>&1; then
+    echo "ERROR: no se pudo instalar calamares-dev-v2" | tee -a "$log"
+    notify-send "Core Linux" "Error installing Calamares (see $log)" 2>/dev/null
+    exit 1
+  fi
 
   # --- Detección de firmware ---
   local FIRMWARE
@@ -32,18 +63,12 @@ main() {
     GPU="si"
   fi
 
-  # --- Elección del settings (base: settings.conf sin NVIDIA) ---
-  local settings="${conf_dir}/settings.conf"
-  if [ "$GPU" = "si" ]; then
-    settings="${conf_dir}/settings_online_nvidia.conf"
-  fi
+  # --- Elección del settings (los trae el paquete) ---
+  local share_dir="/usr/share/calamares"
+  local settings="${share_dir}/settings.conf"
+  [ "$GPU" = "si" ] && settings="${share_dir}/settings_online_nvidia.conf"
 
-  # --- Log ---
-  inxi -F >"$log"
   cat <<EOF >>"$log"
-########## $log by $progname
-########## Started (UTC): $(date -u "+%x %X")
-########## ISO version: $ISO_VERSION
 ########## Firmware: $FIRMWARE
 ########## NVIDIA detectada: $GPU
 ########## settings usado: $settings
@@ -51,12 +76,12 @@ EOF
 
   if [ ! -f "$settings" ]; then
     echo "ERROR: no existe $settings" | tee -a "$log"
+    notify-send "Core Linux" "Error: $settings does not exist" 2>/dev/null
     exit 1
   fi
 
-  if [ "$GPU" = "si" ]; then
-    sudo cp "$settings" "${conf_dir}/settings.conf"
-  fi
+  # Siempre se copia, así un segundo intento no queda con el settings anterior
+  sudo install -Dm644 "$settings" "${conf_dir}/settings.conf"
 
   exec pkexec-wrapper calamares -D6 >>"$log" 2>&1
 }
