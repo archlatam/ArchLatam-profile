@@ -17,14 +17,19 @@ main() {
 ########## ISO version: $ISO_VERSION
 EOF
 
+  # --- Hora: primero, para que las claves no se creen con fecha incorrecta ---
+  timedatectl set-ntp true
+  for _ in $(seq 15); do
+    [ "$(timedatectl show -p NTPSynchronized --value)" = "yes" ] && break
+    sleep 1
+  done
+
   # --- Preparación del llavero ---
-  sudo gpgconf --homedir /etc/pacman.d/gnupg --kill all 2>/dev/null
-  sudo find /etc/pacman.d/gnupg -mindepth 1 -delete
+  sudo rm -rf /etc/pacman.d/gnupg
   sudo pacman-key --init
   sudo pacman-key --populate archlinux
   sudo pacman -Sy --noconfirm archlinux-keyring
   sudo pacman-key --populate archlinux
-  timedatectl set-ntp true
 
   # --- Red: hace falta para bajar calamares-dev-v2 ---
   local online=no

@@ -1,0 +1,9 @@
+#!/bin/bash
+# Quita los módulos NVIDIA del live cuando la máquina no tiene GPU NVIDIA.
+# Evita que el módulo open se cargue en equipos con Intel/AMD y interfiera con KMS.
+
+if command -v lspci >/dev/null 2>&1 \
+    && ! lspci -nn -d 10de: 2>/dev/null | grep -Eqi 'VGA|3D controller|Display controller'; then
+    echo "Core Linux: no se detectó GPU NVIDIA, quitando módulos nvidia del live"
+    pacman -Rsnc nvidia-open-dkms nvidia-utils egl-wayland --noconfirm || true
+fi

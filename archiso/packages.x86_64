@@ -73,6 +73,10 @@ libwnck3
 libnotify
 linux-atm
 linux
+linux-headers
+nvidia-open-dkms
+nvidia-utils
+egl-wayland
 linux-firmware
 linux-firmware-marvell
 lsb-release
@@ -128,7 +132,6 @@ plasma-nm
 plasma-pa
 plasma-systemmonitor
 plasma-workspace
-plymouth
 polkit
 polkit-kde-agent
 power-profiles-daemon

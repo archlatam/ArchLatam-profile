@@ -1,0 +1,12 @@
+[Unit]
+Description=Remove NVIDIA modules when no NVIDIA GPU is present
+After=network.target
+ConditionPathExists=/usr/bin/pacman
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/remove-nvidia
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
