@@ -13,6 +13,3 @@ Scale=1
 [org.kde.kdecoration2]
 ButtonsOnLeft=M
 ButtonsOnRight=IAX
-
-[Wayland]
-FollowLocale1=true
