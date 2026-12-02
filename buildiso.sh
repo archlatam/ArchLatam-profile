@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# buildiso.sh — compila la ISO live de Core Linux con mkarchiso.
+# Adaptado del flujo de CachyOS (buildiso.sh + util-iso.sh).
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROFILE_DIR="${SCRIPT_DIR}/archiso"
+WORK_DIR="${WORK_DIR:-/home/m4teo/Projects/archiso-work}"
+OUT_DIR="${OUT_DIR:-/home/m4teo/Projects/iso}"
+
+ISO_VERSION="$(grep -m1 '^iso_version=' "${PROFILE_DIR}/profiledef.sh" | cut -d'"' -f2)"
+ISO_NAME="$(grep -m1 '^iso_name=' "${PROFILE_DIR}/profiledef.sh" | cut -d'"' -f2)"
+
+echo "==> Core Linux ISO ${ISO_VERSION}"
+echo "    Profile: ${PROFILE_DIR}"
+echo "    Work:    ${WORK_DIR}"
+echo "    Out:     ${OUT_DIR}"
+
+# --- Limpiar directorio de trabajo ---
+if mountpoint -q "${WORK_DIR}" 2>/dev/null; then
+    sudo umount -l "${WORK_DIR}"
+fi
+sudo rm -rf "${WORK_DIR}"
+mkdir -p "${WORK_DIR}"
+
+# --- Copiar el perfil al work dir ---
+cp -a "${PROFILE_DIR}" "${WORK_DIR}/archiso"
+
+# --- Parche mkarchiso: evitar el timer de keyring durante el build ---
+if grep -q 'archlinux-keyring-wkd-sync.timer' /usr/bin/mkarchiso; then
+    echo "==> mkarchiso ya está parcheado (keyring timer)"
+else
+    echo "==> Parcheando /usr/bin/mkarchiso (keyring timer)"
+    sudo sed 's|_run_once _make_customize_airootfs|_run_once _make_customize_airootfs\n\trm -f "${pacstrap_dir}/usr/lib/systemd/system/timers.target.wants/archlinux-keyring-wkd-sync.timer"|' -i /usr/bin/mkarchiso
+fi
+
+mkdir -p "${OUT_DIR}"
+
+# --- Compilar ---
+echo "==> mkarchiso"
+sudo mkarchiso -v -w "${WORK_DIR}" -o "${OUT_DIR}" "${WORK_DIR}/archiso"
+
+# --- Renombrar y generar artefactos ---
+shopt -s nullglob
+isos=("${OUT_DIR}"/"${ISO_NAME}"-*.iso)
+if ((${#isos[@]} == 0)); then
+    echo "ERROR: no se encontró la ISO generada en ${OUT_DIR}" >&2
+    exit 1
+fi
+
+iso="${isos[0]}"
+final="${OUT_DIR}/${ISO_NAME}-${ISO_VERSION}-x86_64.iso"
+if [[ "${iso}" != "${final}" ]]; then
+    mv -f "${iso}" "${final}"
+fi
+
+pkglist="${WORK_DIR}/iso/arch/pkglist.x86_64.txt"
+if [[ -f "${pkglist}" ]]; then
+    cp "${pkglist}" "${final%.iso}.pkgs.txt"
+fi
+
+sha256sum "${final}" > "${final}.sha256"
+
+echo "==> Listo: ${final}"
