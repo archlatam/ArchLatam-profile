@@ -6,5 +6,6 @@ systemctl enable NetworkManager
 systemctl enable bluetooth
 systemctl enable plasmalogin
 systemctl enable remove-nvidia
+systemctl enable load-nouveau
 
 xdg-user-dirs-update || true

@@ -1,0 +1,11 @@
+[Unit]
+Description=Cargar nouveau en el arranque con drivers libres
+ConditionKernelCommandLine=driver=free
+Before=plasmalogin.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/modprobe nouveau
+
+[Install]
+WantedBy=multi-user.target

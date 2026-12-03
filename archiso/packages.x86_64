@@ -90,6 +90,7 @@ mdadm
 memtest86+
 memtest86+-efi
 mesa
+vulkan-nouveau
 micro
 mkinitcpio
 mkinitcpio-archiso
