@@ -198,6 +198,7 @@ brave-origin-bin
 # --- core linux
 #calamares-config
 #core-wallpapers
+coreos-settings
 core-icons
 archlatam-welcome
 #core-settings-kde
