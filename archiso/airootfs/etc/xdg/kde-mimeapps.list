@@ -1,0 +1,6 @@
+[Default Applications]
+# Evita que KDE/Falkon (kde-mimeapps.list del sistema) se quede con los enlaces
+# de Calamares; los botones de soporte/issues deben abrirse con Brave (liveuser).
+x-scheme-handler/http=open-browser-liveuser.desktop
+x-scheme-handler/https=open-browser-liveuser.desktop
+text/html=open-browser-liveuser.desktop
