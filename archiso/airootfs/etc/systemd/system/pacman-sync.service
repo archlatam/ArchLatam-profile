@@ -1,0 +1,14 @@
+[Unit]
+Description=Synchronize pacman database
+After=network-online.target
+Wants=network-online.target
+Before=remove-nvidia.service
+ConditionPathExists=/usr/bin/pacman
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pacman -Sy --noconfirm || true
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

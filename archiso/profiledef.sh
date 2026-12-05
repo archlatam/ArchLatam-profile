@@ -33,4 +33,5 @@ file_permissions=(
   ["/usr/local/bin/customize-profile.sh"]="0:0:755"
   ["/etc/mkinitcpio.d/linux.preset"]="0:0:644"
   ["/etc/skel/Desktop/archlatam-welcome.desktop"]="0:0:755"
+  ["/etc/systemd/system/pacman-sync.service"]="0:0:644"
 )
