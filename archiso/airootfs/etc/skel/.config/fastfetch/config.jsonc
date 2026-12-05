@@ -55,6 +55,13 @@
     "packages",
     "uptime",
     {
+      "type": "command",
+      "key": " ",
+      "keyIcon": "",
+      "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days",
+      "format": "  \uF489 \u001b[38;2;198;160;246m\uF178\u001b[0m \u001b[38;2;245;189;230mAge\u001b[0m: {result}",
+    },
+    {
       "type": "custom",
       "format": "\u001b[38;2;240;198;198m└\u001b[0m{$1}\u001b[38;2;240;198;198m──────────────────────\u001b[0m{$1}\u001b[38;2;240;198;198m┘\u001b[0m"
     },
