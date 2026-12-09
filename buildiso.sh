@@ -32,14 +32,13 @@ PKG_REPO_DIR="${SCRIPT_DIR}/repo-local/x86_64"
 if compgen -G "${PKG_REPO_DIR}/*.pkg.tar.zst" >/dev/null; then
     echo "==> Preparando ${LOCAL_REPO_DIR} desde ${PKG_REPO_DIR}"
     mkdir -p "${LOCAL_REPO_DIR}"
-    cp -f "${PKG_REPO_DIR}"/*.pkg.tar.zst "${LOCAL_REPO_DIR}/"
     (
         cd "${LOCAL_REPO_DIR}"
-        for pkg in *.pkg.tar.zst; do
-            repo-add archlatam.db.tar.gz "${pkg}"
+        for src_pkg in "${PKG_REPO_DIR}"/*.pkg.tar.zst; do
+            pkg="$(basename "$src_pkg")"
+            cp -f "$src_pkg" "${LOCAL_REPO_DIR}/"
+            repo-add archlatam.db.tar.gz "$pkg"
         done
-        cp -f archlatam.db.tar.gz archlatam.db
-        cp -f archlatam.files.tar.gz archlatam.files
     )
 fi
 
