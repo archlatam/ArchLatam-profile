@@ -1,0 +1,11 @@
+#!/bin/sh
+# xdg-open, cuando XDG_CURRENT_DESKTOP=KDE, ignora $BROWSER y llama a kde-open.
+# Calamares se ejecuta como root (pkexec) y su "Support/Issues" no abría
+# ningún navegador. Interceptamos http(s) y lo pasamos a liveuser + Firefox;
+# el resto de esquemas se delegan a gio.
+case "$1" in
+    http://*|https://*)
+        exec /usr/local/bin/open-browser-liveuser "$@"
+        ;;
+esac
+exec /usr/bin/gio open "$@"

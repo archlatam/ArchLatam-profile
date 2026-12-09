@@ -25,7 +25,7 @@ Contenido actual:
 
 ```ini
 [General]
-Prepend=applications:org.kde.konsole.desktop;applications:org.kde.dolphin.desktop;applications:brave-origin.desktop;applications:archlatam-welcome.desktop;applications:systemsettings.desktop;applications:gparted.desktop
+Prepend=applications:org.kde.konsole.desktop;applications:org.kde.dolphin.desktop;applications:firefox-esr.desktop;applications:archlatam-welcome.desktop;applications:systemsettings.desktop;applications:gparted.desktop
 IgnoreDefaults=true
 ```
 
@@ -80,6 +80,34 @@ Importante:
 - `ButtonsOnRight=IAX` es el orden estándar (minimizar, maximizar, cerrar). Si se omite, KWin usa el default `HIAX` y aparece también el botón de ayuda.
 - La configuración efectiva va en `kwinrc`. `kdedefaults/kwinrc` solo define el tema/plugin de Breeze.
 
+### 4. Navegador: Firefox ESR y enlaces de Calamares
+
+- `packages.x86_64`: `firefox-esr-bin` (instala `/usr/share/applications/firefox-esr.desktop`, `Icon=firefox-esr` y `/usr/share/pixmaps/firefox-esr.png`). `brave-origin-bin` eliminado.
+- Panel (icontasks): `launchers=...,applications:firefox-esr.desktop` en `plasma-org.kde.plasma.desktop-appletsrc`. **No usar `preferred://browser`**: resolvía a `open-browser-liveuser.desktop` sin icono («brave (liveuser)»).
+- Kickoff: `applications:firefox-esr.desktop` en el `Prepend` de `/etc/xdg/kicker-extra-favoritesrc`.
+- `open-browser-liveuser.desktop` tiene `Name=Firefox (liveuser)` e `Icon=firefox-esr`; su script ejecuta `/usr/bin/firefox-esr` como `liveuser` con el entorno de la sesión (DISPLAY/XAUTHORITY/DBUS). Escribe `~/browser-open.log` para diagnosticar.
+- Calamares corre como root vía `pkexec-wrapper`. `xdg-open` con `XDG_CURRENT_DESKTOP=KDE` ignora `$BROWSER` y llama a `kde-open`; por eso los botones Support/Issues no abrían navegador. Se agregó `/usr/local/bin/kde-open` (shim que pasa http(s) a `open-browser-liveuser`) y `pkexec-wrapper` antepone `/usr/local/bin` al `PATH`. Ambos scripts tienen permiso `755` en `file_permissions` de `profiledef.sh`.
+
+### 5. Resolución nativa: espera DRM antes del display manager
+
+CachyOS no fija resolución: usa KMS/EDID y retrasa `display-manager.service` hasta que el driver DRM real está listo (`cachyos-drm-awaiter`, noviembre 2026). Nuestro perfil lo replica sin paquetes de CachyOS:
+
+- `airootfs/usr/lib/systemd/system-generators/core-drm-awaiter` (755): generador que detecta el módulo GPU por vendor (`i915`/`xe`, `amdgpu`/`radeon`, `nvidia_drm`/`nouveau`, `virtio_gpu`…), respeta `module_blacklist=`/`blacklist`/`modeset=0`, escribe reglas `softdep` para que el iGPU cargue antes que NVIDIA, marca `sys-module-<mod>.device` con udev y genera `core-drm-cards-wait.service` + `core-drm-await.target`, con drop-ins `After/Wants` en `plasmalogin.service`, `display-manager.service` y `getty@tty1.service`.
+- `airootfs/usr/lib/systemd/scripts/core-drm-cards-wait` (755): `udevadm wait --timeout=20` sobre los nodos `/sys/class/drm/card*` (o `/dev/dri/by-path/...-card`) cuyo driver esté en la lista.
+- `airootfs/etc/skel/.config/systemd/user/plasma-login-kwin_wayland.service.d/override.conf`: `kwin_wayland --no-lockscreen --no-global-shortcuts --no-kactivities --locale1`, igual que CachyOS.
+- Se desactiva con `nomodeset` o `core-drm-awaiter.disable` en la línea de kernel; si no hay GPU DRM o están todos blacklisteados, el generador no hace nada.
+- En QEMU con `-vga virtio` el modalias PCI resuelve a `virtio_pci`; `normalize_module()` lo convierte a `virtio_gpu` (igual que CachyOS). VMware/QXL/VirtualBox se detectan directamente como `vmwgfx`/`qxl`/`vboxvideo`.
+- No se instalan `xf86-video-vmware` ni `xf86-input-vmmouse`: con Wayland + `mesa`/`vmwgfx` los DDX de Xorg son innecesarios (CachyOS tampoco los incluye). Están disponibles en `core_repo` si hiciera falta un fallback X11.
+- `remove-nvidia` también limpia herramientas de VM solo en hardware real (`systemd-detect-virt` = `none`): desactiva `vboxservice`/`vmtoolsd`/`qemu-guest-agent` y desinstala `virtualbox-guest-utils`, `virtualbox-guest-utils-nox`, `open-vm-tools` y `qemu-guest-agent`. En VM no se toca nada; `spice-vdagent` nunca se quita.
+- No hay `kscreenrc`/`xrandr` con resolución fija: KWin/KScreen toman el modo preferido del EDID. Para EDID roto, el parche sería `drm.edid_firmware=...` (ArchWiki), no este mecanismo.
+
+### 6. Rama `fix-profile`: prueba de `core-settings-kde-dev`
+
+- `packages.x86_64` activa `core-settings-kde-dev` desde `[archlatam]`.
+- `airootfs/etc/skel` se conserva **temporalmente** para la prueba: mkarchiso copia `airootfs` antes de instalar paquetes (`_make_custom_airootfs` → `_make_packages`), por lo que los archivos del paquete sobrescriben a los del perfil dentro de la ISO. La migración limpia (borrar el skel duplicado) se hará solo después de validar.
+- `repo-local/x86_64/` versiona el `.pkg.tar.zst`. `buildiso.sh` lo copia a `$HOME/archlatam/x86_64`, ejecuta `repo-add` sobre `archlatam.db.tar.gz` y reescribe el `Server = file:///home/m4teo/...` de `pacman.conf` usando `$HOME`. `WORK_DIR` y `OUT_DIR` también pasan a usar `$HOME`.
+- Así se puede clonar la rama en otra máquina y compilar sin editar rutas absolutas. `core_repo` no se toca.
+
 ## Verificación ya realizada sobre la ISO anterior
 
 ISO analizada: `/home/m4teo/Proyectos/iso/Core-2026.11.05-x86_64.iso`
@@ -93,7 +121,7 @@ ISO analizada: `/home/m4teo/Proyectos/iso/Core-2026.11.05-x86_64.iso`
 
 1. Recompilar la ISO.
 2. Arranque limpio en VM:
-   - Kickoff → Favoritos: Konsole, Dolphin, Brave, ArchLatam Welcome, System Settings, GParted, en ese orden.
+   - Kickoff → Favoritos: Konsole, Dolphin, Firefox ESR, ArchLatam Welcome, System Settings, GParted, en ese orden.
    - Barra de título: `[menú] [cerrar] [minimizar] [maximizar]` a la izquierda, nada a la derecha.
 3. Repetir un segundo arranque limpio para confirmar consistencia.
 4. Opcional: en la sesión en vivo revisar que `~/.config/kactivitymanagerd-statsrc` tenga `ordering=applications:...` separado por comas (sin `\,`).

@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Brave (liveuser)
+Name=Firefox (liveuser)
+Icon=firefox-esr
 Exec=/usr/local/bin/open-browser-liveuser %u
 Terminal=false
 NoDisplay=true

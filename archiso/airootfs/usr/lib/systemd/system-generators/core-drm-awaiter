@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+# Core Linux: espera a que el driver DRM real esté inicializado antes de
+# arrancar la sesión gráfica. Inspirado en cachyos-drm-awaiter, sin chwd.
+# Se desactiva con: nomodeset  o  core-drm-awaiter.disable
+set -u
+shopt -s nullglob
+
+generator_dir="${1:-}"
+if [[ -z "$generator_dir" || ! -d "$generator_dir" ]]; then
+    exit 0
+fi
+
+read -r -a params < /proc/cmdline
+for param in "${params[@]}"; do
+    if [[ "$param" == "nomodeset" || "$param" == "core-drm-awaiter.disable" ]]; then
+        exit 0
+    fi
+done
+
+# La última aparición de module_blacklist= es la que aplica el kernel.
+blacklist=""
+for param in "${params[@]}"; do
+    [[ "$param" == module_blacklist=* ]] && blacklist="${param#module_blacklist=}"
+done
+
+is_module_blocked() {
+    local module="$1"
+    [[ ",${blacklist}," == *",${module},"* ]]
+}
+
+is_module_disabled() {
+    local module="$1"
+    local cfg
+    is_module_blocked "$module" && return 0
+    cfg="$(modprobe --showconfig 2>/dev/null || true)"
+    echo "$cfg" | grep -Eq "^blacklist[[:space:]]+${module}$" && return 0
+    echo "$cfg" | grep -E "^options[[:space:]]+${module}[[:space:]]" | grep -Eq "modeset=0([[:space:]]|$)" && return 0
+    return 1
+}
+
+module_ok() {
+    local module="$1"
+    [[ -n "$(modinfo -F filename "$module" 2>/dev/null || true)" ]] || return 1
+    ! is_module_disabled "$module"
+}
+
+# En QEMU con -vga virtio el modalias PCI resuelve a virtio_pci, pero el
+# DRM card lo gestiona virtio_gpu. Igual que hace cachyos-drm-awaiter.
+normalize_module() {
+    local module="$1"
+    if [[ "$module" == "virtio_pci" ]] && module_ok virtio_gpu; then
+        echo virtio_gpu
+    else
+        echo "$module"
+    fi
+}
+
+declare -a modules=()
+declare -A seen_modules=()
+add_module() {
+    local module="$1"
+    [[ -z "${seen_modules[$module]+x}" ]] || return 0
+    seen_modules["$module"]=1
+    modules+=("$module")
+}
+
+add_last_candidate() {
+    local candidates=("$@") i candidate
+    for (( i = ${#candidates[@]} - 1; i >= 0; i-- )); do
+        candidate="${candidates[i]}"
+        candidate="$(normalize_module "$candidate")"
+        if module_ok "$candidate"; then
+            add_module "$candidate"
+            return 0
+        fi
+    done
+    return 0
+}
+
+nvidia_module=""
+for class in /sys/bus/pci/devices/*/class; do
+    [[ -r "$class" ]] || continue
+    cls="$(<"$class")"
+    [[ "$cls" == 0x03* ]] || continue
+
+    sysfs="${class%/class}"
+    driver="$(readlink "$sysfs/driver" 2>/dev/null || true)"
+    case "${driver##*/}" in
+        vfio-pci|*-vfio-pci*|pci-stub) continue ;;
+    esac
+
+    vendor="$(<"$sysfs/vendor")"
+    modalias="$(<"$sysfs/modalias")"
+    mapfile -t candidates < <(modprobe -R "$modalias" 2>/dev/null)
+
+    case "$vendor" in
+        0x10de)
+            if module_ok nvidia_drm; then
+                nvidia_module="nvidia_drm"
+                add_module nvidia_drm
+            elif module_ok nouveau; then
+                nvidia_module="nouveau"
+                add_module nouveau
+            else
+                add_last_candidate "${candidates[@]}"
+            fi
+            ;;
+        0x1002)
+            if module_ok amdgpu; then
+                add_module amdgpu
+            elif module_ok radeon; then
+                add_module radeon
+            else
+                add_last_candidate "${candidates[@]}"
+            fi
+            ;;
+        0x8086)
+            if module_ok i915; then
+                add_module i915
+            elif module_ok xe; then
+                add_module xe
+            else
+                add_last_candidate "${candidates[@]}"
+            fi
+            ;;
+        *)
+            add_last_candidate "${candidates[@]}"
+            ;;
+    esac
+done
+
+# NVIDIA: cargar primero el iGPU; el driver propietario va después.
+if [[ -n "$nvidia_module" ]]; then
+    mkdir -p /run/modprobe.d
+    for module in "${modules[@]}"; do
+        [[ "$module" == nvidia* ]] && continue
+        if [[ "$nvidia_module" == "nvidia_drm" ]]; then
+            cat >"/run/modprobe.d/30-core-${module}-order.conf" <<EOF
+softdep $module post: nvidia nvidia_drm nvidia_modeset nvidia_uvm
+softdep nvidia pre: $module post:
+softdep nvidia_drm pre: $module post:
+softdep nvidia_modeset pre: $module post:
+softdep nvidia_uvm pre: $module post:
+EOF
+        else
+            cat >"/run/modprobe.d/30-core-${module}-order.conf" <<EOF
+softdep $module post: nouveau
+softdep nouveau pre: $module post:
+EOF
+        fi
+    done
+fi
+
+(( ${#modules[@]} )) || exit 0
+
+# Marcar los módulos como unidades de systemd cuando estén en estado "live".
+mkdir -p /run/udev/rules.d
+declare -a devices=()
+for module in "${modules[@]}"; do
+    modinfo_path="$(modinfo -F filename "$module" 2>/dev/null || true)"
+    if [[ -n "$modinfo_path" && "$modinfo_path" != "(builtin)" ]]; then
+        devices+=("sys-module-${module}.device")
+        cat >"/run/udev/rules.d/30-${module}-core-drm-awaiter.rules" <<EOF
+ACTION=="add", SUBSYSTEM=="module", KERNEL=="$module", ATTR{initstate}=="live", TAG+="systemd"
+EOF
+    fi
+done
+
+target="core-drm-await.target"
+service="core-drm-cards-wait.service"
+dev_list="${devices[*]-}"
+
+cat >"$generator_dir/$service" <<EOF
+[Unit]
+Description=Wait for DRM card initialization (Core Linux)
+DefaultDependencies=no
+Conflicts=shutdown.target
+After=systemd-udev-trigger.service${dev_list:+ $dev_list}
+Before=$target shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=25s
+ExecStart=-/usr/lib/systemd/scripts/core-drm-cards-wait ${modules[*]}
+EOF
+
+cat >"$generator_dir/$target" <<EOF
+[Unit]
+Description=DRM is ready (Core Linux)
+JobTimeoutSec=60s
+Before=plasmalogin.service display-manager.service getty@tty1.service
+After=${dev_list:+$dev_list }$service
+Wants=${dev_list:+$dev_list }$service
+EOF
+
+for unit in plasmalogin.service display-manager.service getty@tty1.service; do
+    mkdir -p "$generator_dir/${unit}.d" "$generator_dir/${unit}.wants"
+    cat >"$generator_dir/${unit}.d/10-core-drm-await.conf" <<EOF
+[Unit]
+After=$target
+Wants=$target
+EOF
+    ln -sf "../$target" "$generator_dir/${unit}.wants/$target"
+done
+
+exit 0

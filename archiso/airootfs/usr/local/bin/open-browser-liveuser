@@ -1,8 +1,23 @@
 #!/bin/bash
-# Abre Brave como liveuser cuando Calamares (root, vía pkexec) pide abrir una URL.
+# Abre una URL como liveuser con Firefox ESR.
+# Lo usa el escritorio por defecto (open-browser-liveuser.desktop) y el
+# wrapper de Calamares, que se ejecuta como root mediante pkexec.
+set -u
+
+log="/home/liveuser/browser-open.log"
+printf '%s open-browser-liveuser: %s\n' "$(date -Is)" "$*" >>"$log" 2>/dev/null || true
+
+uid="$(id -u liveuser)"
+runtime_dir="/run/user/${uid}"
+dbus="unix:path=${runtime_dir}/bus"
+[ -S "${runtime_dir}/bus" ] || dbus="${DBUS_SESSION_BUS_ADDRESS:-${dbus}}"
+
+xauth="${XAUTHORITY:-/home/liveuser/.Xauthority}"
+[ -r "$xauth" ] || xauth="/home/liveuser/.Xauthority"
+
 exec runuser -u liveuser -- env \
   DISPLAY="${DISPLAY:-:0}" \
-  XAUTHORITY="${XAUTHORITY:-/home/liveuser/.Xauthority}" \
-  XDG_RUNTIME_DIR="/run/user/$(id -u liveuser)" \
-  DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u liveuser)/bus" \
-  /usr/bin/brave-origin "$@"
+  XAUTHORITY="${xauth}" \
+  XDG_RUNTIME_DIR="${runtime_dir}" \
+  DBUS_SESSION_BUS_ADDRESS="${dbus}" \
+  /usr/bin/firefox-esr "$@"

@@ -27,6 +27,7 @@ dmraid
 dnsmasq
 dolphin
 dosfstools
+espeak-ng
 e2fsprogs
 edk2-shell
 efibootmgr
@@ -37,7 +38,7 @@ f2fs-tools
 fakeroot
 fastfetch
 fatresize
-#firefox
+firefox-esr-bin
 git
 gparted
 gpart
@@ -68,13 +69,12 @@ ldns
 less
 libfido2
 libusb-compat
-#libinput-gestures
 libwnck3
 libnotify
 linux-atm
 linux
 linux-headers
-nvidia-open-dkms
+nvidia-open
 nvidia-utils
 egl-wayland
 linux-firmware
@@ -116,6 +116,7 @@ opendesktop-fonts
 open-vm-tools
 openssh
 openvpn
+orca
 partclone
 parted
 partimage
@@ -193,7 +194,6 @@ xl2tpd
 
 # testear
 #octopi
-brave-origin-bin
 
 # --- core linux
 #calamares-config
@@ -201,4 +201,4 @@ brave-origin-bin
 coreos-settings
 core-icons
 archlatam-welcome
-#core-settings-kde
+core-settings-kde-dev

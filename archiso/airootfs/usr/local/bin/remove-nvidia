@@ -1,10 +1,51 @@
 #!/bin/bash
-# Quita los módulos NVIDIA del live cuando la máquina no tiene GPU NVIDIA.
-# Evita que el módulo open se cargue en equipos con Intel/AMD y interfiera con KMS.
+# Quita los módulos NVIDIA del live cuando la máquina no tiene GPU NVIDIA y
+# limpia las herramientas de VM cuando se arranca en hardware real.
+# Evita que el módulo open se cargue en equipos con Intel/AMD e interfiera con KMS.
+
+remove_pkg() {
+  local pkg="$1"
+  pacman -Qi "$pkg" >/dev/null 2>&1 || return 0
+  echo "Core Linux: quitando $pkg del live"
+  pacman -Rsnc "$pkg" --noconfirm || true
+}
+
+clean_vm_packages() {
+  local unit pkg
+  echo "Core Linux: hardware real detectado, quitando herramientas de VM"
+  for unit in vboxservice.service vmtoolsd.service qemu-guest-agent.service; do
+    systemctl disable "$unit" >/dev/null 2>&1 || true
+  done
+  rm -f /etc/xdg/autostart/vmware-user.desktop
+  rm -f /etc/systemd/system/multi-user.target.wants/vmtoolsd.service
+  for pkg in virtualbox-guest-utils virtualbox-guest-utils-nox open-vm-tools qemu-guest-agent; do
+    remove_pkg "$pkg"
+  done
+}
+
+clean_vm=0
+remove_nvidia=0
+
+if [ "$(systemd-detect-virt 2>/dev/null || echo unknown)" = "none" ]; then
+  clean_vm=1
+fi
 
 if command -v lspci >/dev/null 2>&1 &&
   ! lspci -nn -d 10de: 2>/dev/null | grep -Eqi 'VGA|3D controller|Display controller'; then
-  echo "Core Linux: no se detectó GPU NVIDIA, quitando módulos nvidia del live"
-  pacman -Sy || true
-  pacman -Rsnc nvidia-open-dkms nvidia-utils egl-wayland --noconfirm || true
+  remove_nvidia=1
 fi
+
+if [ "$clean_vm" = 1 ] || [ "$remove_nvidia" = 1 ]; then
+  pacman -Sy || true
+fi
+
+if [ "$clean_vm" = 1 ]; then
+  clean_vm_packages
+fi
+
+if [ "$remove_nvidia" = 1 ]; then
+  echo "Core Linux: no se detectó GPU NVIDIA, quitando módulos nvidia del live"
+  pacman -Rsnc nvidia-open nvidia-open-dkms nvidia-utils egl-wayland --noconfirm || true
+fi
+
+exit 0

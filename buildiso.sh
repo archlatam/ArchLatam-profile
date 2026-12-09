@@ -5,8 +5,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_DIR="${SCRIPT_DIR}/archiso"
-WORK_DIR="${WORK_DIR:-/home/m4teo/Projects/archiso-work}"
-OUT_DIR="${OUT_DIR:-/home/m4teo/Projects/iso}"
+WORK_DIR="${WORK_DIR:-${HOME}/Projects/archiso-work}"
+OUT_DIR="${OUT_DIR:-${HOME}/Projects/iso}"
 
 ISO_VERSION="$(grep -m1 '^iso_version=' "${PROFILE_DIR}/profiledef.sh" | cut -d'"' -f2)"
 ISO_NAME="$(grep -m1 '^iso_name=' "${PROFILE_DIR}/profiledef.sh" | cut -d'"' -f2)"
@@ -25,6 +25,26 @@ mkdir -p "${WORK_DIR}"
 
 # --- Copiar el perfil al work dir ---
 cp -a "${PROFILE_DIR}" "${WORK_DIR}/archiso"
+
+# --- Preparar el repo local [archlatam] con los paquetes versionados ---
+LOCAL_REPO_DIR="${HOME}/archlatam/x86_64"
+PKG_REPO_DIR="${SCRIPT_DIR}/repo-local/x86_64"
+if compgen -G "${PKG_REPO_DIR}/*.pkg.tar.zst" >/dev/null; then
+    echo "==> Preparando ${LOCAL_REPO_DIR} desde ${PKG_REPO_DIR}"
+    mkdir -p "${LOCAL_REPO_DIR}"
+    cp -f "${PKG_REPO_DIR}"/*.pkg.tar.zst "${LOCAL_REPO_DIR}/"
+    (
+        cd "${LOCAL_REPO_DIR}"
+        for pkg in *.pkg.tar.zst; do
+            repo-add archlatam.db.tar.gz "${pkg}"
+        done
+        cp -f archlatam.db.tar.gz archlatam.db
+        cp -f archlatam.files.tar.gz archlatam.files
+    )
+fi
+
+# --- Hacer portable la ruta file:// del repo [archlatam] ---
+sed -i "s|file:///home/m4teo/|file://${HOME}/|" "${WORK_DIR}/archiso/pacman.conf"
 
 # --- Parche mkarchiso: evitar el timer de keyring durante el build ---
 if grep -q 'archlinux-keyring-wkd-sync.timer' /usr/bin/mkarchiso; then

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Espera a que los nodos /sys/class/drm/card* de los módulos indicados estén
+# listos en udev. Usado por core-drm-await.target.
+shopt -s nullglob
+
+declare -A wanted=()
+for mod in "$@"; do
+    mod="${mod//-/_}"
+    wanted["$mod"]=1
+    # Con nvidia-open el PCI queda enlazado a "nvidia", no a "nvidia_drm".
+    [[ "$mod" == "nvidia_drm" ]] && wanted["nvidia"]=1
+done
+
+targets=()
+for node in /sys/class/drm/card[0-9]*; do
+    [[ -e "$node/dev" ]] || continue
+
+    mod_link="$(readlink "$node/device/driver/module" 2>/dev/null || readlink "$node/device/driver" 2>/dev/null || true)"
+    mod_name="${mod_link##*/}"
+    mod_name="${mod_name//-/_}"
+    [[ -n "$mod_name" && -n "${wanted[$mod_name]+x}" ]] || continue
+
+    id_path=""
+    while IFS='=' read -r key val; do
+        if [[ "$key" == "ID_PATH" ]]; then
+            id_path="$val"
+            break
+        fi
+    done < <(udevadm test-builtin path_id "$node" 2>/dev/null)
+
+    if [[ "$id_path" == pci-* ]]; then
+        targets+=("/dev/dri/by-path/${id_path}-card")
+    else
+        targets+=("$node")
+    fi
+done
+
+if (( ${#targets[@]} == 0 )); then
+    exit 0
+fi
+
+exec udevadm wait --timeout=20 "${targets[@]}"

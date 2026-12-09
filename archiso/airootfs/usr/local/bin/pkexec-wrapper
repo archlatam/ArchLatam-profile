@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# PATH incluye /usr/local/bin para que xdg-open(KDE) encuentre nuestro
+# kde-open: redirige los enlaces de Calamares a Firefox como liveuser.
 exec pkexec env \
     DISPLAY="$DISPLAY" \
     HOME="$HOME" \
@@ -7,6 +9,7 @@ exec pkexec env \
     XAUTHORITY="$XAUTHORITY" \
     XDG_CURRENT_DESKTOP="$XDG_CURRENT_DESKTOP" \
     XDG_SESSION_TYPE="$XDG_SESSION_TYPE" \
+    PATH="/usr/local/bin:${PATH}" \
     BROWSER="/usr/local/bin/open-browser-liveuser" \
     dbus-launch "$@"
 #    XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
