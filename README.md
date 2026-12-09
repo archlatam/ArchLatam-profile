@@ -53,7 +53,9 @@ No hace falta configurar rutas ni credenciales de GitHub para compilar.
   usa `core-skel-kde` (obsoleto) ni `core-settings-kde`.
 - Las fuentes del paquete están en
   [archlatam/core-settings-kde-dev](https://github.com/archlatam/core-settings-kde-dev)
-  (repo privado). El tarball compilado se versiona aquí en `repo-local/x86_64/`.
+  (repo privado, licencia MIT). El tarball compilado se versiona aquí en
+  `repo-local/x86_64/` junto a su `.sha256`; `buildiso.sh` lo valida con
+  `sha256sum -c` antes de copiarlo al repo local e indexarlo.
 - `core-drm-awaiter` retrasa la sesión gráfica hasta que el driver DRM esté
   listo (equivalente a `cachyos-drm-awaiter`).
 - El detalle de todos los cambios está en `archiso/AGENT.md`.

@@ -31,6 +31,10 @@ LOCAL_REPO_DIR="${HOME}/archlatam/x86_64"
 PKG_REPO_DIR="${SCRIPT_DIR}/repo-local/x86_64"
 if compgen -G "${PKG_REPO_DIR}/*.pkg.tar.zst" >/dev/null; then
     echo "==> Preparando ${LOCAL_REPO_DIR} desde ${PKG_REPO_DIR}"
+    if compgen -G "${PKG_REPO_DIR}/*.sha256" >/dev/null; then
+        echo "==> Verificando checksums en ${PKG_REPO_DIR}"
+        (cd "${PKG_REPO_DIR}" && sha256sum -c *.sha256)
+    fi
     mkdir -p "${LOCAL_REPO_DIR}"
     (
         cd "${LOCAL_REPO_DIR}"
