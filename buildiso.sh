@@ -46,6 +46,18 @@ fi
 # --- Hacer portable la ruta file:// del repo [archlatam] ---
 sed -i "s|file:///home/m4teo/|file://${HOME}/|" "${WORK_DIR}/archiso/pacman.conf"
 
+# --- Evitar conflicto de archivos: estos paths los instala core-settings-kde-dev ---
+# El repo conserva airootfs/etc/skel para comparar; solo se quita de la copia
+# temporal que usa mkarchiso, porque pacstrap no sobrescribe archivos sin dueño.
+rm -rf "${WORK_DIR}/archiso/airootfs/etc/skel"
+rm -f  "${WORK_DIR}/archiso/airootfs/etc/xdg/kicker-extra-favoritesrc" \
+       "${WORK_DIR}/archiso/airootfs/etc/xdg/kde-mimeapps.list" \
+       "${WORK_DIR}/archiso/airootfs/etc/xdg/menus/applications-kmenuedit.menu"
+
+# El permiso de este archivo ya no aplica: lo fija el paquete.
+sed -i '\|\["/etc/skel/Desktop/archlatam-welcome.desktop"\]|d' \
+    "${WORK_DIR}/archiso/profiledef.sh"
+
 # --- Parche mkarchiso: evitar el timer de keyring durante el build ---
 if grep -q 'archlinux-keyring-wkd-sync.timer' /usr/bin/mkarchiso; then
     echo "==> mkarchiso ya está parcheado (keyring timer)"
