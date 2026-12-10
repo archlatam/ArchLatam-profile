@@ -45,7 +45,7 @@ fi
 
 if [ "$remove_nvidia" = 1 ]; then
   echo "Core Linux: no se detectó GPU NVIDIA, quitando módulos nvidia del live"
-  pacman -Rsnc nvidia-open nvidia-open-dkms nvidia-utils egl-wayland --noconfirm || true
+  for pkg in nvidia-open nvidia-utils egl-wayland; do remove_pkg "$pkg"; done
 fi
 
 exit 0

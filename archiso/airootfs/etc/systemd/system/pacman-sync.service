@@ -7,7 +7,7 @@ ConditionPathExists=/usr/bin/pacman
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/pacman -Sy --noconfirm || true
+ExecStart=-/usr/bin/pacman -Sy --noconfirm
 RemainAfterExit=yes
 
 [Install]
