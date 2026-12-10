@@ -8,6 +8,22 @@ PROFILE_DIR="${SCRIPT_DIR}/archiso"
 WORK_DIR="${WORK_DIR:-${HOME}/Projects/archiso-work}"
 OUT_DIR="${OUT_DIR:-${HOME}/Projects/iso}"
 
+# --- Limpieza garantizada del directorio de trabajo ---
+# mkarchiso crea archivos como root, así que borrar requiere sudo.
+cleanup_work_dir() {
+    local status=$?
+    trap - EXIT                      # evita recursión
+    if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR}" ]]; then
+        if mountpoint -q "${WORK_DIR}" 2>/dev/null; then
+            sudo umount -l "${WORK_DIR}"
+        fi
+        echo "==> Limpiando ${WORK_DIR}"
+        sudo rm -rf -- "${WORK_DIR}"
+    fi
+    exit "${status}"                 # conserva el código de salida original
+}
+trap cleanup_work_dir EXIT
+
 ISO_VERSION="$(grep -m1 '^iso_version=' "${PROFILE_DIR}/profiledef.sh" | cut -d'"' -f2)"
 ISO_NAME="$(grep -m1 '^iso_name=' "${PROFILE_DIR}/profiledef.sh" | cut -d'"' -f2)"
 
