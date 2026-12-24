@@ -31,7 +31,7 @@ EOF
   sudo pacman -Sy --noconfirm archlinux-keyring
   sudo pacman-key --populate archlinux
 
-  # --- Red: hace falta para bajar calamares-dev-v2 ---
+  # --- Red: hace falta para bajar calamares-dev-v3 ---
   local online=no
   for _ in $(seq 20); do
     if curl -fsS --max-time 3 -o /dev/null https://archlinux.org; then
@@ -48,8 +48,8 @@ EOF
 
   # --- Instalar Calamares (no viene en la ISO) ---
   notify-send "Core Linux" "Downloading the installer..." 2>/dev/null
-  if ! sudo pacman -Sy --noconfirm --needed calamares-dev-v2 >>"$log" 2>&1; then
-    echo "ERROR: no se pudo instalar calamares-dev-v2" | tee -a "$log"
+  if ! sudo pacman -Sy --noconfirm --needed calamares-dev-v3 >>"$log" 2>&1; then
+    echo "ERROR: no se pudo instalar calamares-dev-v3" | tee -a "$log"
     notify-send "Core Linux" "Error installing Calamares (see $log)" 2>/dev/null
     exit 1
   fi
