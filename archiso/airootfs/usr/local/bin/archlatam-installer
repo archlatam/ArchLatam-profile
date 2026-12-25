@@ -24,12 +24,18 @@ EOF
     sleep 1
   done
 
-  # --- Preparación del llavero ---
+  # --- Preparación del llavero (tras sincronizar la hora) ---
+  # [core_repo] exige DatabaseRequired y está firmado por sourcecorearch-keyring:
+  # hay que poblar ambos llaveros o pacman -Sy falla con error de firma.
   sudo rm -rf /etc/pacman.d/gnupg
   sudo pacman-key --init
-  sudo pacman-key --populate archlinux
-  sudo pacman -Sy --noconfirm archlinux-keyring
-  sudo pacman-key --populate archlinux
+  sudo pacman-key --populate archlinux sourcecorearch
+  if ! sudo pacman -Sy --noconfirm archlinux-keyring >>"$log" 2>&1; then
+    echo "ERROR: no se pudo sincronizar pacman / archlinux-keyring" | tee -a "$log"
+    notify-send "Core Linux" "Error updating keyring (see $log)" 2>/dev/null
+    exit 1
+  fi
+  sudo pacman-key --populate archlinux sourcecorearch
 
   # --- Red: hace falta para bajar calamares-dev-v3 ---
   local online=no
@@ -48,7 +54,9 @@ EOF
 
   # --- Instalar Calamares (no viene en la ISO) ---
   notify-send "Core Linux" "Downloading the installer..." 2>/dev/null
-  if ! sudo pacman -Sy --noconfirm --needed calamares-dev-v3 >>"$log" 2>&1; then
+  # --overwrite + NoUpgrade en /etc/pacman.conf: conserva el pacstrap.conf de la
+  # ISO (con sourcecorearch-keyring); el del paquete queda como .pacnew.
+  if ! sudo pacman -Sy --noconfirm --needed --overwrite 'etc/calamares/modules/pacstrap.conf' calamares-dev-v3 >>"$log" 2>&1; then
     echo "ERROR: no se pudo instalar calamares-dev-v3" | tee -a "$log"
     notify-send "Core Linux" "Error installing Calamares (see $log)" 2>/dev/null
     exit 1

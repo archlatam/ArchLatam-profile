@@ -9,6 +9,7 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/bin/pacman-key --init
 ExecStart=/usr/bin/pacman-key --populate
+ExecStart=/usr/bin/sed -i '/\[core_repo\]/,/^$/s/SigLevel = .*/SigLevel = Required DatabaseRequired/' /etc/pacman.conf
 
 [Install]
 WantedBy=multi-user.target

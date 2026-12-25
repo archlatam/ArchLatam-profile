@@ -19,7 +19,9 @@ git switch fix-profile
 1. Copia `repo-local/x86_64/*.pkg.tar.zst` a `$HOME/archlatam/x86_64` y ejecuta
    `repo-add` sobre `archlatam.db.tar.gz` (sincroniza `.db` y `.files`).
 2. Reescribe en la copia del perfil el `Server = file:///home/m4teo/...` de
-   `pacman.conf` para usar `$HOME`. `WORK_DIR` y `OUT_DIR` también usan `$HOME`.
+   `pacman.conf` para usar `$HOME`. `WORK_DIR` y `OUT_DIR` quedan en la raíz del
+   script: `${SCRIPT_DIR}/work` y `${SCRIPT_DIR}` (la ISO se genera junto a
+   `buildiso.sh`). Ambos se pueden override con variables de entorno.
 3. Elimina de la copia temporal (`$WORK_DIR/archiso/airootfs`) los archivos que
    ya instala `core-settings-kde-dev`: `etc/skel/` completo y
    `etc/xdg/kicker-extra-favoritesrc`, `etc/xdg/kde-mimeapps.list` y
@@ -33,8 +35,9 @@ No hace falta configurar rutas ni credenciales de GitHub para compilar.
 
 1. `git clone ... && git switch fix-profile && ./buildiso.sh`.
 2. `buildiso.sh` prepara `$HOME/archlatam/x86_64` desde `repo-local/`, reescribe
-   el `file://` con `$HOME`, limpia los duplicados del `WORK_DIR` y llama a
-   `mkarchiso`.
+   el `file://` con `$HOME`, limpia los duplicados del `WORK_DIR`
+   (`<raíz del repo>/work`) y llama a `mkarchiso`; la ISO queda en la raíz del
+   repo junto a `buildiso.sh`.
 3. `pacstrap` ya no encuentra archivos sin dueño en esos paths → instala
    `core-settings-kde-dev` sin conflicto.
 4. En la ISO verificar:

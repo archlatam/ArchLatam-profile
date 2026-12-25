@@ -95,6 +95,7 @@ net-tools
 networkmanager
 nfs-utils
 nilfs-utils
+noto-fonts-emoji
 noto-fonts
 noto-fonts-cjk
 nss-mdns
@@ -230,3 +231,4 @@ coreos-settings
 core-icons
 archlatam-welcome
 core-settings-kde-dev
+sourcecorearch-keyring

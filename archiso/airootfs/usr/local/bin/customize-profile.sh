@@ -1,6 +1,5 @@
 #!/bin/bash
 
-# autor: archlatam Core Linux
 
 systemctl enable NetworkManager
 systemctl enable bluetooth
