@@ -1,0 +1,31 @@
+#!/bin/sh
+# Wrapper de XferCommand para pacman (build ISO y sistema live).
+# %u = URL de descarga, %o = archivo local (+ ".part")
+#
+# Los repos oficiales de Arch no publican .db.sig (SigLevel global usa
+# Required DatabaseNever, por lo que ni se piden). Con curl -f, un 404 en *.sig
+# devuelve 22 y libalpm lo interpreta como fallo del espejo, recorriendo toda la
+# mirrorlist. Como red de seguridad, ante un 404 en *.sig devolvemos 0 creando
+# un archivo vacío: evita rotar espejos; si el repo exige firma (core_repo),
+# pacman igualmente lo rechaza por firma inválida. Otros errores se propagan.
+
+url=$1
+out=$2
+rc=0
+code=$(/usr/bin/curl -fSL -s -o "$out" -w '%{http_code}' "$url" 2>/dev/null) || rc=$?
+
+if [ "$rc" -eq 0 ]; then
+    exit 0
+fi
+
+if [ "$code" = "404" ]; then
+    case "$url" in
+        *.sig)
+            : > "$out"
+            exit 0
+            ;;
+    esac
+fi
+
+rm -f -- "$out"
+exit "$rc"

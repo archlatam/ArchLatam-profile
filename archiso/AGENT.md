@@ -118,9 +118,13 @@ CachyOS no fija resolución: usa KMS/EDID y retrasa `display-manager.service` ha
   siguen en LFS (`x86_64/.gitattributes`).
 - `libalpm` reutilizaba el host `media.githubusercontent.com` de la redirección
   LFS del paquete para pedir su `.sig` (404). Se agregó
-  `XferCommand = /usr/bin/curl -fSL -s -o %o %u 2>/dev/null` en
-  `archiso/pacman.conf` y `archiso/airootfs/etc/pacman.conf`, manteniendo
-  `[core_repo] SigLevel = PackageRequired DatabaseRequired TrustedOnly`.
+  `XferCommand = /usr/local/bin/pacman-xfer %u %o` (wrapper `tools/pacman-xfer`)
+  en `archiso/pacman.conf` y `archiso/airootfs/etc/pacman.conf`, manteniendo
+  `[core_repo] SigLevel = PackageRequired DatabaseRequired TrustedOnly` y
+  `SigLevel = Required DatabaseNever` global (los repos oficiales no publican
+  `.db.sig`, por lo que no se solicitan y no se recorre la mirrorlist de 295
+  espejos). El wrapper es red de seguridad ante un 404 en `*.sig`: evita que
+  `curl -f` (código 22) provoque rotación de espejos; otros errores se propagan.
 - `buildiso.sh` inicializa un keyring limpio en
   `airootfs/etc/pacman.d/gnupg` (`pacman-key --gpgdir ... --init` y
   `--populate archlinux sourcecorearch`) para que `pacman -Q --sysroot` no

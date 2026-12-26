@@ -7,6 +7,11 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_DIR="${SCRIPT_DIR}/archiso"
 WORK_DIR="${WORK_DIR:-${SCRIPT_DIR}/work}"
 OUT_DIR="${OUT_DIR:-${SCRIPT_DIR}}"
+BUILD_LOG="${BUILD_LOG:-${SCRIPT_DIR}/build.log}"
+
+# Duplicar toda la salida (incluido mkarchiso/pacstrap) en build.log
+: > "${BUILD_LOG}"
+exec > >(tee "${BUILD_LOG}") 2>&1
 
 # Antes de registrar el trap: cleanup_work_dir hace `sudo rm -rf "${WORK_DIR}"`
 if [[ "${WORK_DIR}" == "${SCRIPT_DIR}" ]]; then
@@ -47,6 +52,12 @@ mkdir -p "${WORK_DIR}"
 
 # --- Copiar el perfil al work dir ---
 cp -a "${PROFILE_DIR}" "${WORK_DIR}/archiso"
+
+# --- Instalar el wrapper de XferCommand (host y sistema live) ---
+echo "==> Instalando ${SCRIPT_DIR}/tools/pacman-xfer"
+sudo install -m 755 "${SCRIPT_DIR}/tools/pacman-xfer" /usr/local/bin/pacman-xfer
+install -d -m 755 "${WORK_DIR}/archiso/airootfs/usr/local/bin"
+install -m 755 "${SCRIPT_DIR}/tools/pacman-xfer" "${WORK_DIR}/archiso/airootfs/usr/local/bin/pacman-xfer"
 
 # --- Inicializar un keyring limpio para el sistema live ---
 # Evita "Public keyring not found / keyring is not writable" cuando mkarchiso

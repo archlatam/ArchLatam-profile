@@ -16,15 +16,17 @@ git switch fix-2027
 
 `buildiso.sh` hace automáticamente lo siguiente antes de llamar a `mkarchiso`:
 
-1. Inicializa un keyring limpio en `$WORK_DIR/archiso/airootfs/etc/pacman.d/gnupg`
+1. Instala `tools/pacman-xfer` en `/usr/local/bin` (host y `airootfs`), usado
+   por `XferCommand` en ambos `pacman.conf`.
+2. Inicializa un keyring limpio en `$WORK_DIR/archiso/airootfs/etc/pacman.d/gnupg`
    con `pacman-key --init` y `--populate archlinux sourcecorearch` (sin copiar el
    keyring del host). Así `pacman -Q --sysroot` no se queja al generar `pkglist`.
-2. Elimina de la copia temporal (`$WORK_DIR/archiso/airootfs`) los archivos que
+3. Elimina de la copia temporal (`$WORK_DIR/archiso/airootfs`) los archivos que
    ya instala `core-settings-kde-dev`: `etc/skel/` completo y
    `etc/xdg/kicker-extra-favoritesrc`, `etc/xdg/kde-mimeapps.list` y
    `etc/xdg/menus/applications-kmenuedit.menu`. El repositorio conserva esos
    archivos para comparar; en la ISO los instala el paquete.
-3. Llama a `mkarchiso` y renombra la ISO resultante usando `profiledef.sh`.
+4. Llama a `mkarchiso` y renombra la ISO resultante usando `profiledef.sh`.
 
 `WORK_DIR` y `OUT_DIR` se pueden sobrescribir con variables de entorno; por defecto son
 `$SCRIPT_DIR/work` y `$SCRIPT_DIR`. No hace falta configurar rutas ni
@@ -53,10 +55,14 @@ credenciales de GitHub para compilar.
   (firmado con la clave `92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD`,
   `SigLevel = PackageRequired DatabaseRequired TrustedOnly`); no se usa
   `core-skel-kde` (obsoleto) ni `core-settings-kde`.
+- `SigLevel = Required DatabaseNever` en `[options]` (los repos oficiales no
+  publican `.db.sig`, así que no se piden ni hacen rotar la mirrorlist), mientras
+  `[core_repo]` exige firma de DB y de paquetes con `TrustedOnly`.
 - Ambos `pacman.conf` (build y live) usan
-  `XferCommand = /usr/bin/curl -fSL -s -o %o %u 2>/dev/null` para que
-  `libalpm` no pida el `.sig` de los paquetes LFS desde
-  `media.githubusercontent.com` tras la redirección del paquete.
+  `XferCommand = /usr/local/bin/pacman-xfer %u %o` (wrapper en `tools/pacman-xfer`
+  que `buildiso.sh` instala en el host y en `airootfs`): evita que `libalpm`
+  pida el `.sig` de paquetes LFS a `media.githubusercontent.com` y sirve de
+  respaldo ante un 404 inesperado en `*.sig`.
 - Las fuentes del paquete están en
   [archlatam/core-settings-kde-dev](https://github.com/archlatam/core-settings-kde-dev)
   (repo privado, licencia MIT); el `.pkg.tar.zst` y su `.sig` se publican
