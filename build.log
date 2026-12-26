@@ -2552,4 +2552,148 @@ mkfs.fat 4.2 (2021-01-31)
 [mkarchiso] INFO: Creating SquashFS image, this may take some time...
 Parallel mksquashfs: Using 4 processors
 Creating 4.0 filesystem on /home/m4teo/archlatam-profile-remoto/work/iso/arch/x86_64/airootfs.sfs, block size 1048576.
-[/                                                           ]     0/33575   0%[==========/                                               ]  37000/208800  17%[===========/                                              ]  41700/208800  19%[================/                                         ]  59700/208800  28%[=================/                                        ]  62900/208800  30%[===================|                                      ]  70100/208800  33%
+[/                                                           ]     0/33575   0%[==========/                                               ]  37000/208800  17%[===========/                                              ]  41700/208800  19%[================/                                         ]  59700/208800  28%[=================/                                        ]  62900/208800  30%[===================|                                      ]  70100/208800  33%[========================|                                 ]  88300/208800  42%[=========================\                                ]  94000/208800  45%[========================================/                 ] 148300/208800  71%[========================================-                 ] 148800/208800  71%[=====================================================-    ] 195500/208800  93%[========================================================/ ] 207800/208800  99%Unrecognised xattr prefix system.posix_acl_default
+Unrecognised xattr prefix system.posix_acl_default
+Unrecognised xattr prefix system.posix_acl_access
+
+[=========================================================\] 208800/208800 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 1048576
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 3021728.50 Kbytes (2950.91 Mbytes)
+	41.14% of uncompressed filesystem size (7344776.53 Kbytes)
+Inode table size 2067961 bytes (2019.49 Kbytes)
+	22.80% of uncompressed inode table size (9070767 bytes)
+Directory table size 2644213 bytes (2582.24 Kbytes)
+	35.79% of uncompressed directory table size (7387942 bytes)
+Xattr table size 66 bytes (0.06 Kbytes)
+	23.57% of uncompressed xattr table size (280 bytes)
+Number of duplicate files found 25152
+Number of inodes 262297
+Number of files 204557
+Number of fragments 3074
+Number of symbolic links 41598
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 4
+Number of directories 16138
+Number of hard-links 2434
+Number of ids (unique uids + gids) 22
+Number of uids 12
+	root (0)
+	unknown (956)
+	unknown (110)
+	m4teo (1000)
+	fwupd (963)
+	uuidd (971)
+	rpcuser (34)
+	unknown (87)
+	spice-webdavd (953)
+	rpc (32)
+	systemd-network (977)
+	tss (972)
+Number of gids 20
+	root (0)
+	alpm (970)
+	named (40)
+	network (90)
+	unknown (110)
+	polkitd (102)
+	m4teo (1000)
+	ftp (11)
+	tty (5)
+	dbus (81)
+	utmp (996)
+	games (50)
+	fwupd (963)
+	uuidd (971)
+	rpcuser (34)
+	spice-webdavd (953)
+	rpc (32)
+	systemd-network (977)
+	tss (972)
+	rfkill (980)
+[mkarchiso] INFO: Creating checksum file for self-test...
+[mkarchiso] INFO: Done!
+[mkarchiso] INFO: Creating ISO image...
+xorriso 1.5.8.pl02 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Environment variable SOURCE_DATE_EPOCH encountered with value 1798308526
+Drive current: -outdev 'stdio:/home/m4teo/archlatam-profile-remoto/Core-desktop-2.3-x86_64.iso'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data,  354g free
+xorriso : WARNING : -volid text does not comply to ISO 9660 / ECMA 119 rules
+Added to ISO image: directory '/'='/home/m4teo/archlatam-profile-remoto/work/iso'
+xorriso : UPDATE :     103 files added in 1 seconds
+xorriso : UPDATE :     103 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/home/m4teo/archlatam-profile-remoto/work/iso/boot/syslinux/isohdpfx.bin'
+libisofs: NOTE : Automatically adjusted MBR geometry to 1023/192/32
+libisofs: NOTE : Aligned image size to cylinder size by 306 blocks
+xorriso : UPDATE :  0.20% done
+xorriso : UPDATE :  2.01% done
+xorriso : UPDATE :  2.71% done
+xorriso : UPDATE :  4.76% done, estimate finish Sat Dec 26 15:23:40 2026
+xorriso : UPDATE :  5.66% done, estimate finish Sat Dec 26 15:23:49 2026
+xorriso : UPDATE :  6.89% done, estimate finish Sat Dec 26 15:23:52 2026
+xorriso : UPDATE :  7.86% done, estimate finish Sat Dec 26 15:23:56 2026
+xorriso : UPDATE :  10.61% done, estimate finish Sat Dec 26 15:23:47 2026
+xorriso : UPDATE :  11.48% done, estimate finish Sat Dec 26 15:23:51 2026
+xorriso : UPDATE :  12.22% done, estimate finish Sat Dec 26 15:23:55 2026
+xorriso : UPDATE :  15.17% done, estimate finish Sat Dec 26 15:23:48 2026
+xorriso : UPDATE :  16.33% done, estimate finish Sat Dec 26 15:23:50 2026
+xorriso : UPDATE :  17.37% done, estimate finish Sat Dec 26 15:23:52 2026
+xorriso : UPDATE :  18.14% done, estimate finish Sat Dec 26 15:23:59 2026
+xorriso : UPDATE :  19.56% done, estimate finish Sat Dec 26 15:23:58 2026
+xorriso : UPDATE :  20.47% done, estimate finish Sat Dec 26 15:24:00 2026
+xorriso : UPDATE :  22.61% done, estimate finish Sat Dec 26 15:23:56 2026
+xorriso : UPDATE :  23.44% done, estimate finish Sat Dec 26 15:23:58 2026
+xorriso : UPDATE :  25.38% done, estimate finish Sat Dec 26 15:23:56 2026
+xorriso : UPDATE :  26.29% done, estimate finish Sat Dec 26 15:23:58 2026
+xorriso : UPDATE :  27.38% done, estimate finish Sat Dec 26 15:23:58 2026
+xorriso : UPDATE :  28.75% done, estimate finish Sat Dec 26 15:23:58 2026
+xorriso : UPDATE :  30.76% done, estimate finish Sat Dec 26 15:23:56 2026
+xorriso : UPDATE :  38.02% done, estimate finish Sat Dec 26 15:23:45 2026
+xorriso : UPDATE :  41.77% done, estimate finish Sat Dec 26 15:23:37 2026
+xorriso : UPDATE :  42.30% done, estimate finish Sat Dec 26 15:23:39 2026
+xorriso : UPDATE :  43.67% done, estimate finish Sat Dec 26 15:23:40 2026
+xorriso : UPDATE :  44.72% done, estimate finish Sat Dec 26 15:23:41 2026
+xorriso : UPDATE :  46.41% done, estimate finish Sat Dec 26 15:23:42 2026
+xorriso : UPDATE :  47.63% done, estimate finish Sat Dec 26 15:23:42 2026
+xorriso : UPDATE :  48.79% done, estimate finish Sat Dec 26 15:23:44 2026
+xorriso : UPDATE :  50.99% done, estimate finish Sat Dec 26 15:23:42 2026
+xorriso : UPDATE :  51.77% done, estimate finish Sat Dec 26 15:23:44 2026
+xorriso : UPDATE :  53.97% done, estimate finish Sat Dec 26 15:23:43 2026
+xorriso : UPDATE :  54.69% done, estimate finish Sat Dec 26 15:23:51 2026
+xorriso : UPDATE :  55.84% done, estimate finish Sat Dec 26 15:23:51 2026
+xorriso : UPDATE :  58.49% done, estimate finish Sat Dec 26 15:23:48 2026
+xorriso : UPDATE :  59.27% done, estimate finish Sat Dec 26 15:23:50 2026
+xorriso : UPDATE :  60.30% done, estimate finish Sat Dec 26 15:23:50 2026
+xorriso : UPDATE :  63.40% done, estimate finish Sat Dec 26 15:23:48 2026
+xorriso : UPDATE :  64.31% done, estimate finish Sat Dec 26 15:23:48 2026
+xorriso : UPDATE :  65.09% done, estimate finish Sat Dec 26 15:23:49 2026
+xorriso : UPDATE :  67.63% done, estimate finish Sat Dec 26 15:23:48 2026
+xorriso : UPDATE :  69.49% done, estimate finish Sat Dec 26 15:23:47 2026
+xorriso : UPDATE :  71.07% done, estimate finish Sat Dec 26 15:23:46 2026
+xorriso : UPDATE :  74.81% done, estimate finish Sat Dec 26 15:23:42 2026
+xorriso : UPDATE :  75.71% done, estimate finish Sat Dec 26 15:23:43 2026
+xorriso : UPDATE :  79.73% done, estimate finish Sat Dec 26 15:23:41 2026
+xorriso : UPDATE :  79.80% done, estimate finish Sat Dec 26 15:23:43 2026
+xorriso : UPDATE :  82.16% done, estimate finish Sat Dec 26 15:23:42 2026
+xorriso : UPDATE :  84.93% done, estimate finish Sat Dec 26 15:23:41 2026
+xorriso : UPDATE :  87.82% done, estimate finish Sat Dec 26 15:23:41 2026
+xorriso : UPDATE :  89.60% done, estimate finish Sat Dec 26 15:23:41 2026
+xorriso : UPDATE :  92.86% done, estimate finish Sat Dec 26 15:23:40 2026
+xorriso : UPDATE :  95.08% done, estimate finish Sat Dec 26 15:23:40 2026
+xorriso : UPDATE :  98.44% done
+xorriso : UPDATE :  98.65% done
+ISO image produced: 1583632 sectors
+Written to medium : 1583632 sectors at LBA 0
+Writing to 'stdio:/home/m4teo/archlatam-profile-remoto/Core-desktop-2.3-x86_64.iso' completed successfully.
+
+[mkarchiso] INFO: Done!
+3.1G	/home/m4teo/archlatam-profile-remoto/Core-desktop-2.3-x86_64.iso
+==> Listo: /home/m4teo/archlatam-profile-remoto/Core-desktop-2.3-x86_64.iso
+==> Limpiando /home/m4teo/archlatam-profile-remoto/work
