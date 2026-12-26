@@ -35,10 +35,6 @@ if command -v lspci >/dev/null 2>&1 &&
   remove_nvidia=1
 fi
 
-if [ "$clean_vm" = 1 ] || [ "$remove_nvidia" = 1 ]; then
-  pacman -Sy || true
-fi
-
 if [ "$clean_vm" = 1 ]; then
   clean_vm_packages
 fi
