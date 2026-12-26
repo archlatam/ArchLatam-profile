@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [Unit]
-Description=Initializes Pacman keyring
+Description=Synchronize pacman database
+After=network-online.target pacman-init.service
+Wants=network-online.target
+Before=remove-nvidia.service
+ConditionPathExists=/usr/bin/pacman
 
 [Service]
 Type=oneshot

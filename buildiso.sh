@@ -5,8 +5,14 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_DIR="${SCRIPT_DIR}/archiso"
-WORK_DIR="${WORK_DIR:-${HOME}/Projects/archiso-work}"
-OUT_DIR="${OUT_DIR:-${HOME}/Projects/iso}"
+WORK_DIR="${WORK_DIR:-${SCRIPT_DIR}/work}"
+OUT_DIR="${OUT_DIR:-${SCRIPT_DIR}}"
+
+# Antes de registrar el trap: cleanup_work_dir hace `sudo rm -rf "${WORK_DIR}"`
+if [[ "${WORK_DIR}" == "${SCRIPT_DIR}" ]]; then
+    echo "ERROR: WORK_DIR no puede ser la raíz del proyecto (${SCRIPT_DIR})" >&2
+    exit 1
+fi
 
 # --- Limpieza garantizada del directorio de trabajo ---
 # mkarchiso crea archivos como root, así que borrar requiere sudo.

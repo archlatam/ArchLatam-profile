@@ -4,7 +4,7 @@ iso_name="Core-desktop"
 iso_label="Core_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="Core GNU-Linux <https://github.com/archlatam>"
 iso_application="Core Linux ISO"
-iso_version="2.2"
+iso_version="2.3"
 install_dir="arch"
 buildmodes=('iso')
 ## Boot modes: BIOS legacy + UEFI (GRUB)

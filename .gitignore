@@ -1,0 +1,12 @@
+# Artefactos de buildiso.sh
+/work/
+/Core-desktop-*.iso
+/Core-desktop-*.iso.sha256
+/Core-desktop-*.pkgs.txt
+
+# Notas locales
+opencode.txt
+openode.txt
+
+# Repo local de paquetes (se publican firmados en core_repo)
+/repo-local/
