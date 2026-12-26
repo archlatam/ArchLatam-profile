@@ -1,6 +1,6 @@
 [Unit]
 Description=Synchronize pacman database
-After=network-online.target
+After=network-online.target pacman-init.service
 Wants=network-online.target
 Before=remove-nvidia.service
 ConditionPathExists=/usr/bin/pacman

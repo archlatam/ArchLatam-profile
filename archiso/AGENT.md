@@ -108,6 +108,32 @@ CachyOS no fija resolución: usa KMS/EDID y retrasa `display-manager.service` ha
 - `repo-local/x86_64/` versiona el `.pkg.tar.zst`. `buildiso.sh` lo copia a `$HOME/archlatam/x86_64`, ejecuta `repo-add` sobre `archlatam.db.tar.gz` y reescribe el `Server = file:///home/m4teo/...` de `pacman.conf` usando `$HOME`. `WORK_DIR` y `OUT_DIR` también pasan a usar `$HOME`.
 - Así se puede clonar la rama en otra máquina y compilar sin editar rutas absolutas. `core_repo` no se toca.
 
+### 6b. Resolución final (rama `fix-2027`): `[core_repo]` firmado
+
+- `core-settings-kde-dev` se publicó firmado en `sourcecorearch/core_repo/x86_64`
+  (DB y paquete con `.sig` de 119 bytes; clave `92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD`).
+  `[archlatam]` queda comentado y `repo-local/` se saca del repo y se ignora en `.gitignore`.
+- Los `.sig` salieron de Git LFS (commit `5d4f60b` de `core_repo`): son blobs
+  normales servidos por `raw.githubusercontent.com`; los paquetes grandes
+  siguen en LFS (`x86_64/.gitattributes`).
+- `libalpm` reutilizaba el host `media.githubusercontent.com` de la redirección
+  LFS del paquete para pedir su `.sig` (404). Se agregó
+  `XferCommand = /usr/bin/curl -fSL -s -o %o %u 2>/dev/null` en
+  `archiso/pacman.conf` y `archiso/airootfs/etc/pacman.conf`, manteniendo
+  `[core_repo] SigLevel = PackageRequired DatabaseRequired TrustedOnly`.
+- `buildiso.sh` inicializa un keyring limpio en
+  `airootfs/etc/pacman.d/gnupg` (`pacman-key --gpgdir ... --init` y
+  `--populate archlinux sourcecorearch`) para que `pacman -Q --sysroot` no
+  emita `Public keyring not found / keyring is not writable` al crear
+  `pkglist.x86_64.txt`; `pacman-init.service` espera `time-sync.target` (sin
+  `network-online.target`) y `pacman-sync.service` va `After=pacman-init.service`.
+- `zzzz98-strip-installed-db.hook` limpia `%INSTALLED_DB%` de
+  `/var/lib/pacman/local/*/desc` al final del build: el `libalpm` del host
+  (`pacman 7.1.0.r9.g54d9411-6`) añade ese campo durante `pacstrap`, pero el
+  `pacman 7.1.0.r9.g54d9411-4` del ISO no lo conoce y emitía
+  `warning: <paquete>: unknown key '%INSTALLED_DB%' in local database`.
+  Lleva `# remove from airootfs!` para que `zzzz99` lo borre del live.
+
 ## Verificación ya realizada sobre la ISO anterior
 
 ISO analizada: `/home/m4teo/Proyectos/iso/Core-2026.11.05-x86_64.iso`

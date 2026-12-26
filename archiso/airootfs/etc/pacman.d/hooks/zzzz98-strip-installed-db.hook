@@ -1,0 +1,18 @@
+# remove from airootfs!
+# El pacman/libalpm del host escribe %INSTALLED_DB% en la DB local durante
+# pacstrap; el pacman del live no conoce ese campo y emite:
+#   warning: <paquete>: unknown key '%INSTALLED_DB%' in local database
+# Se limpia al final del build (zzzz99 elimina este hook del live).
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Limpiando %INSTALLED_DB% de la base de datos local...
+When = PostTransaction
+Depends = sed
+Depends = findutils
+Exec = /bin/sh -c "find /var/lib/pacman/local -mindepth 2 -maxdepth 2 -name desc -exec sed -i '/^%INSTALLED_DB%$/,+2d' {} +"

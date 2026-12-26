@@ -48,28 +48,14 @@ mkdir -p "${WORK_DIR}"
 # --- Copiar el perfil al work dir ---
 cp -a "${PROFILE_DIR}" "${WORK_DIR}/archiso"
 
-# --- Preparar el repo local [archlatam] con los paquetes versionados ---
-LOCAL_REPO_DIR="${HOME}/archlatam/x86_64"
-PKG_REPO_DIR="${SCRIPT_DIR}/repo-local/x86_64"
-if compgen -G "${PKG_REPO_DIR}/*.pkg.tar.zst" >/dev/null; then
-    echo "==> Preparando ${LOCAL_REPO_DIR} desde ${PKG_REPO_DIR}"
-    if compgen -G "${PKG_REPO_DIR}/*.sha256" >/dev/null; then
-        echo "==> Verificando checksums en ${PKG_REPO_DIR}"
-        (cd "${PKG_REPO_DIR}" && sha256sum -c *.sha256)
-    fi
-    mkdir -p "${LOCAL_REPO_DIR}"
-    (
-        cd "${LOCAL_REPO_DIR}"
-        for src_pkg in "${PKG_REPO_DIR}"/*.pkg.tar.zst; do
-            pkg="$(basename "$src_pkg")"
-            cp -f "$src_pkg" "${LOCAL_REPO_DIR}/"
-            repo-add archlatam.db.tar.gz "$pkg"
-        done
-    )
-fi
-
-# --- Hacer portable la ruta file:// del repo [archlatam] ---
-sed -i "s|file:///home/m4teo/|file://${HOME}/|" "${WORK_DIR}/archiso/pacman.conf"
+# --- Inicializar un keyring limpio para el sistema live ---
+# Evita "Public keyring not found / keyring is not writable" cuando mkarchiso
+# ejecuta `pacman -Q --sysroot` sobre airootfs para generar pkglist.x86_64.txt.
+# No se copia /etc/pacman.d/gnupg del host: contendría claves privadas/locales.
+KEYRING_DIR="${WORK_DIR}/archiso/airootfs/etc/pacman.d/gnupg"
+echo "==> Inicializando keyring limpio en ${KEYRING_DIR}"
+sudo pacman-key --gpgdir "${KEYRING_DIR}" --init
+sudo pacman-key --gpgdir "${KEYRING_DIR}" --populate archlinux sourcecorearch
 
 # --- Evitar conflicto de archivos: estos paths los instala core-settings-kde-dev ---
 # El repo conserva airootfs/etc/skel para comparar; solo se quita de la copia
