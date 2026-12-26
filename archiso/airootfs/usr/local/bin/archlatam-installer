@@ -27,9 +27,9 @@ EOF
   # --- Preparación del llavero ---
   sudo rm -rf /etc/pacman.d/gnupg
   sudo pacman-key --init
-  sudo pacman-key --populate archlinux
+  sudo pacman-key --populate archlinux sourcecorearch
   sudo pacman -Sy --noconfirm archlinux-keyring
-  sudo pacman-key --populate archlinux
+  sudo pacman-key --populate archlinux sourcecorearch
 
   # --- Red: hace falta para bajar calamares-dev-v3 ---
   local online=no
