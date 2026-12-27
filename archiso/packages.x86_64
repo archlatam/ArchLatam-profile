@@ -1,5 +1,6 @@
 alsa-utils
 amd-ucode
+archlinux-contrib
 arch-install-scripts
 archlinux-keyring
 sourcecorearch-keyring
@@ -114,6 +115,7 @@ parted
 partimage
 pciutils
 pcsclite
+pacman-contrib
 pipewire
 pipewire-alsa
 pipewire-jack
