@@ -3,6 +3,7 @@ amd-ucode
 arch-install-scripts
 archlinux-keyring
 sourcecorearch-keyring
+sourcecorearch-mirrorlist
 avahi
 base
 bash-completion

@@ -9,6 +9,36 @@ WORK_DIR="${WORK_DIR:-${SCRIPT_DIR}/work}"
 OUT_DIR="${OUT_DIR:-${SCRIPT_DIR}}"
 BUILD_LOG="${BUILD_LOG:-${SCRIPT_DIR}/build.log}"
 
+# --- Opciones ---
+SIGN=false
+KEEP_WORK=false
+
+usage() {
+    echo "Uso: ${0##*/} [opciones]"
+    echo "  -s    Firmar la ISO con GPG (clave: variable GPGKEY o la clave por defecto)"
+    echo "  -k    Conservar el directorio de trabajo al terminar"
+    echo "  -h    Mostrar esta ayuda"
+}
+
+while getopts "skh" opt; do
+    case "${opt}" in
+        s) SIGN=true ;;
+        k) KEEP_WORK=true ;;
+        h) usage; exit 0 ;;
+        *) usage; exit 1 ;;
+    esac
+done
+
+# Comprobar la clave antes de compilar, no al final
+if [[ "${SIGN}" == true ]]; then
+    if ! gpg --list-secret-keys ${GPGKEY:+"${GPGKEY}"} 2>/dev/null | grep -q '^sec'; then
+        echo "ERROR: no hay clave privada GPG disponible para firmar" >&2
+        exit 1
+    fi
+    GPG_TTY="$(tty || true)"
+    export GPG_TTY
+fi
+
 # Duplicar toda la salida (incluido mkarchiso/pacstrap) en build.log
 : > "${BUILD_LOG}"
 exec > >(tee "${BUILD_LOG}") 2>&1
@@ -21,9 +51,26 @@ fi
 
 # --- Limpieza garantizada del directorio de trabajo ---
 # mkarchiso crea archivos como root, así que borrar requiere sudo.
+has_submounts() {
+    findmnt -rno TARGET | grep -F -- "${WORK_DIR}/" >/dev/null
+}
+
+show_time() {
+    printf '==> Tiempo total: %d min %d s\n' $((SECONDS / 60)) $((SECONDS % 60))
+}
+
 cleanup_work_dir() {
     local status=$?
     trap - EXIT                      # evita recursión
+    show_time
+    if [[ "${KEEP_WORK}" == true ]]; then
+        echo "==> Se conserva ${WORK_DIR}"
+        exit "${status}"
+    fi
+    if has_submounts; then
+        echo "AVISO: hay montajes dentro de ${WORK_DIR}; no se borra" >&2
+        exit 1
+    fi
     if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR}" ]]; then
         if mountpoint -q "${WORK_DIR}" 2>/dev/null; then
             sudo umount -l "${WORK_DIR}"
@@ -44,6 +91,11 @@ echo "    Work:    ${WORK_DIR}"
 echo "    Out:     ${OUT_DIR}"
 
 # --- Limpiar directorio de trabajo ---
+if has_submounts; then
+    echo "ERROR: hay montajes dentro de ${WORK_DIR}; desmóntalos primero" >&2
+    trap - EXIT
+    exit 1
+fi
 if mountpoint -q "${WORK_DIR}" 2>/dev/null; then
     sudo umount -l "${WORK_DIR}"
 fi
@@ -52,6 +104,15 @@ mkdir -p "${WORK_DIR}"
 
 # --- Copiar el perfil al work dir ---
 cp -a "${PROFILE_DIR}" "${WORK_DIR}/archiso"
+
+# --- MOTD: mensaje que se ve al iniciar sesión en la terminal ---
+cat > "${WORK_DIR}/archiso/airootfs/etc/motd" <<MOTD
+Bienvenido a Core Linux ${ISO_VERSION} (sistema live)
+https://github.com/archlatam
+
+Para instalar, ejecuta: archlatam-installer
+
+MOTD
 
 # --- Instalar el wrapper de XferCommand (host y sistema live) ---
 echo "==> Instalando ${SCRIPT_DIR}/tools/pacman-xfer"
@@ -95,17 +156,10 @@ echo "==> mkarchiso"
 sudo mkarchiso -v -w "${WORK_DIR}" -o "${OUT_DIR}" "${WORK_DIR}/archiso"
 
 # --- Renombrar y generar artefactos ---
-shopt -s nullglob
-isos=("${OUT_DIR}"/"${ISO_NAME}"-*.iso)
-if ((${#isos[@]} == 0)); then
-    echo "ERROR: no se encontró la ISO generada en ${OUT_DIR}" >&2
-    exit 1
-fi
-
-iso="${isos[0]}"
 final="${OUT_DIR}/${ISO_NAME}-${ISO_VERSION}-x86_64.iso"
-if [[ "${iso}" != "${final}" ]]; then
-    mv -f "${iso}" "${final}"
+if [[ ! -f "${final}" ]]; then
+    echo "ERROR: no se encontró ${final}" >&2
+    exit 1
 fi
 
 pkglist="${WORK_DIR}/iso/arch/pkglist.x86_64.txt"
@@ -113,6 +167,13 @@ if [[ -f "${pkglist}" ]]; then
     cp "${pkglist}" "${final%.iso}.pkgs.txt"
 fi
 
-sha256sum "${final}" > "${final}.sha256"
+(cd "${OUT_DIR}" && sha256sum "${final##*/}" > "${final##*/}.sha256")
+
+if [[ "${SIGN}" == true ]]; then
+    echo "==> Firmando la ISO"
+    gpg --detach-sign --yes ${GPGKEY:+-u "${GPGKEY}"} "${final}"
+else
+    rm -f "${final}.sig"             # evita dejar una firma de una ISO anterior
+fi
 
 echo "==> Listo: ${final}"
