@@ -120,14 +120,6 @@ sudo install -m 755 "${SCRIPT_DIR}/tools/pacman-xfer" /usr/local/bin/pacman-xfer
 install -d -m 755 "${WORK_DIR}/archiso/airootfs/usr/local/bin"
 install -m 755 "${SCRIPT_DIR}/tools/pacman-xfer" "${WORK_DIR}/archiso/airootfs/usr/local/bin/pacman-xfer"
 
-# --- Inicializar un keyring limpio para el sistema live ---
-# Evita "Public keyring not found / keyring is not writable" cuando mkarchiso
-# ejecuta `pacman -Q --sysroot` sobre airootfs para generar pkglist.x86_64.txt.
-# No se copia /etc/pacman.d/gnupg del host: contendría claves privadas/locales.
-KEYRING_DIR="${WORK_DIR}/archiso/airootfs/etc/pacman.d/gnupg"
-echo "==> Inicializando keyring limpio en ${KEYRING_DIR}"
-sudo pacman-key --gpgdir "${KEYRING_DIR}" --init
-sudo pacman-key --gpgdir "${KEYRING_DIR}" --populate archlinux sourcecorearch
 
 # --- Evitar conflicto de archivos: estos paths los instala core-settings-kde-dev ---
 # El repo conserva airootfs/etc/skel para comparar; solo se quita de la copia

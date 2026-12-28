@@ -10,3 +10,4 @@ openode.txt
 
 # Repo local de paquetes (se publican firmados en core_repo)
 /repo-local/
+*.log
