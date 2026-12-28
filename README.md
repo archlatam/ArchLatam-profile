@@ -4,8 +4,9 @@ Perfil archiso de Core Linux (KDE Plasma). La rama de trabajo es `fix-2027`.
 
 ## Compilar en otra máquina
 
-Requisitos: `archiso` (`mkarchiso`), `sudo`, `curl`, `pacman-key` y conexión a
-internet (para los repos `[core]`/`[extra]`/`[multilib]` y `[core_repo]`).
+Requisitos: `archiso` (`mkarchiso`), `sudo`, `curl`, `pacman-key`,
+`sourcecorearch-keyring` y conexión a internet (para los repos
+`[core]`/`[extra]`/`[multilib]` y `[core_repo]`).
 
 ```bash
 git clone https://github.com/archlatam/ArchLatam-profile.git
@@ -16,11 +17,14 @@ git switch fix-2027
 
 `buildiso.sh` hace automáticamente lo siguiente antes de llamar a `mkarchiso`:
 
-1. Instala `tools/pacman-xfer` en `/usr/local/bin` (host y `airootfs`), usado
-   por `XferCommand` en ambos `pacman.conf`.
-2. Inicializa un keyring limpio en `$WORK_DIR/archiso/airootfs/etc/pacman.d/gnupg`
-   con `pacman-key --init` y `--populate archlinux sourcecorearch` (sin copiar el
-   keyring del host). Así `pacman -Q --sysroot` no se queja al generar `pkglist`.
+1. Instala `tools/pacman-xfer` en `/usr/local/bin` (host y `airootfs`), como
+   respaldo ante un 404 inesperado en `*.sig` (`XferCommand` está comentado en
+   ambos `pacman.conf`).
+2. Pobla el keyring del host con `pacman-key --init` y
+   `--populate archlinux sourcecorearch`. Como `mkarchiso` invoca `pacstrap -G`,
+   ese keyring se copia al `airootfs`: así `[core_repo]` verifica la firma de
+   `core_repo.db` con `DatabaseRequired TrustedOnly` y `pacman -Q --sysroot` no
+   falla al generar `pkglist`.
 3. Elimina de la copia temporal (`$WORK_DIR/archiso/airootfs`) los archivos que
    ya instala `core-settings-kde-dev`: `etc/skel/` completo y
    `etc/xdg/kicker-extra-favoritesrc`, `etc/xdg/kde-mimeapps.list` y
@@ -35,8 +39,8 @@ credenciales de GitHub para compilar.
 ## Resultado esperado
 
 1. `git clone ... && git switch fix-2027 && ./buildiso.sh`.
-2. `buildiso.sh` prepara el keyring del live, limpia los duplicados del
-   `WORK_DIR` y llama a `mkarchiso`.
+2. `buildiso.sh` prepara el keyring del host (que `pacstrap` copia al live),
+   limpia los duplicados del `WORK_DIR` y llama a `mkarchiso`.
 3. `pacstrap` ya no encuentra archivos sin dueño en esos paths → instala
    `core-settings-kde-dev` desde `[core_repo]` con firma verificada.
 4. En la ISO verificar:
@@ -58,11 +62,9 @@ credenciales de GitHub para compilar.
 - `SigLevel = Required DatabaseNever` en `[options]` (los repos oficiales no
   publican `.db.sig`, así que no se piden ni hacen rotar la mirrorlist), mientras
   `[core_repo]` exige firma de DB y de paquetes con `TrustedOnly`.
-- Ambos `pacman.conf` (build y live) usan
-  `XferCommand = /usr/local/bin/pacman-xfer %u %o` (wrapper en `tools/pacman-xfer`
-  que `buildiso.sh` instala en el host y en `airootfs`): evita que `libalpm`
-  pida el `.sig` de paquetes LFS a `media.githubusercontent.com` y sirve de
-  respaldo ante un 404 inesperado en `*.sig`.
+- `XferCommand` está comentado en ambos `pacman.conf` (build y live); el wrapper
+  `tools/pacman-xfer` que `buildiso.sh` instala en el host y en `airootfs` queda
+  disponible como respaldo ante un 404 inesperado en `*.sig`.
 - Las fuentes del paquete están en
   [archlatam/core-settings-kde-dev](https://github.com/archlatam/core-settings-kde-dev)
   (repo privado, licencia MIT); el `.pkg.tar.zst` y su `.sig` se publican

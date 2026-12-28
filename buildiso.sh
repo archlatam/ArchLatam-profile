@@ -39,6 +39,21 @@ if [[ "${SIGN}" == true ]]; then
     export GPG_TTY
 fi
 
+# --- Autenticar sudo una vez y mantener vivo el timestamp durante el build ---
+# El build dura ~12 min; si el timestamp de sudo caduca, la limpieza final pide
+# la contraseña de nuevo (y sudo espera la del usuario, no la de root).
+if ! sudo -v; then
+    echo "ERROR: no se pudo autenticar sudo (usa tu contraseña de usuario, no la de root)" >&2
+    exit 1
+fi
+(
+    while :; do
+        sleep 60
+        sudo -n -v || exit 0
+    done
+) &
+SUDO_KEEPALIVE_PID=$!
+
 # Duplicar toda la salida (incluido mkarchiso/pacstrap) en build.log
 : > "${BUILD_LOG}"
 exec > >(tee "${BUILD_LOG}") 2>&1
@@ -62,6 +77,7 @@ show_time() {
 cleanup_work_dir() {
     local status=$?
     trap - EXIT                      # evita recursión
+    kill "${SUDO_KEEPALIVE_PID:-}" 2>/dev/null || true
     show_time
     if [[ "${KEEP_WORK}" == true ]]; then
         echo "==> Se conserva ${WORK_DIR}"
@@ -120,6 +136,10 @@ sudo install -m 755 "${SCRIPT_DIR}/tools/pacman-xfer" /usr/local/bin/pacman-xfer
 install -d -m 755 "${WORK_DIR}/archiso/airootfs/usr/local/bin"
 install -m 755 "${SCRIPT_DIR}/tools/pacman-xfer" "${WORK_DIR}/archiso/airootfs/usr/local/bin/pacman-xfer"
 
+# --- Poblar el keyring del host (pacstrap -G lo copia al airootfs) ---
+echo "==> Poblando keyring (archlinux, sourcecorearch)"
+sudo pacman-key --init
+sudo pacman-key --populate archlinux sourcecorearch
 
 # --- Evitar conflicto de archivos: estos paths los instala core-settings-kde-dev ---
 # El repo conserva airootfs/etc/skel para comparar; solo se quita de la copia

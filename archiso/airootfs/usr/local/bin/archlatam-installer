@@ -31,7 +31,7 @@ EOF
   sudo pacman -Sy --noconfirm archlinux-keyring
   sudo pacman-key --populate archlinux sourcecorearch
 
-  # --- Red: hace falta para bajar calamares-dev-v3 ---
+  # --- Red: hace falta para bajar calamares-dev-v3 y actualizar core-icons ---
   local online=no
   for _ in $(seq 20); do
     if curl -fsS --max-time 3 -o /dev/null https://archlinux.org; then
@@ -46,10 +46,11 @@ EOF
     exit 1
   fi
 
-  # --- Instalar Calamares (no viene en la ISO) ---
+  # --- Instalar/actualizar Calamares y core-icons (la ISO puede traer versiones antiguas) ---
+  # Sin --needed: si ya hay una versión anterior, se actualiza a la del repo.
   notify-send "Core Linux" "Downloading the installer..." 2>/dev/null
-  if ! sudo pacman -Sy --noconfirm --needed calamares-dev-v3 >>"$log" 2>&1; then
-    echo "ERROR: no se pudo instalar calamares-dev-v3" | tee -a "$log"
+  if ! sudo pacman -Sy --noconfirm calamares-dev-v3 core-icons >>"$log" 2>&1; then
+    echo "ERROR: no se pudo instalar/actualizar calamares-dev-v3 o core-icons" | tee -a "$log"
     notify-send "Core Linux" "Error installing Calamares (see $log)" 2>/dev/null
     exit 1
   fi
