@@ -229,8 +229,7 @@ polkit-kde-agent
 #octopi
 
 # --- core linux
-#calamares-config
-#core-wallpapers
+core-wallpapers
 coreos-settings
 core-icons
 archlatam-welcome
