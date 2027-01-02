@@ -1,0 +1,4 @@
+[Default Applications]
+text/html=open-browser-liveuser.desktop
+x-scheme-handler/http=open-browser-liveuser.desktop
+x-scheme-handler/https=open-browser-liveuser.desktop

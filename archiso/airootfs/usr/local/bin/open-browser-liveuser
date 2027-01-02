@@ -7,6 +7,11 @@ set -u
 log="/home/liveuser/browser-open.log"
 printf '%s open-browser-liveuser: %s\n' "$(date -Is)" "$*" >>"$log" 2>/dev/null || true
 
+# Si ya no somos root (KDE, o Calamares vía xdg-open), abrir directamente
+if [ "$(id -u)" -ne 0 ]; then
+    exec /usr/bin/firefox-esr "$@"
+fi
+
 uid="$(id -u liveuser)"
 runtime_dir="/run/user/${uid}"
 dbus="unix:path=${runtime_dir}/bus"
